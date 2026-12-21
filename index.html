@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كتالوج السلع</title>
+<meta name="theme-color" content="#1f7a4d"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f2;--card:#fff;--ink:#1d2420;--mut:#66726b;--line:#e1e5df;--acc:#1f7a4d;--acc2:#e6f2ea;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#131916;--card:#1b231f;--ink:#e8eee9;--mut:#9aa89f;--line:#2b3732;--acc:#4cc58a;--acc2:#1e3327;--bad:#ff8374}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,Arial,sans-serif;font-size:15px;line-height:1.55}
+</style>
+</head>
+<body>
+<style>
+header{padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header div{color:var(--mut);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:12px 12px 90px}
+.note{font-size:12.5px;color:var(--mut)}
+input,textarea{width:100%;margin-top:3px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:500;padding:9px 14px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.dng{color:var(--bad)}.btn.sm{padding:4px 9px;font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:5px 13px;border-radius:16px;cursor:pointer}
+.chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pc.out{opacity:.55}
+.ph{aspect-ratio:1/1;background:var(--acc2);display:flex;align-items:center;justify-content:center;color:var(--acc);font-size:36px;font-weight:700}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.bd{padding:9px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pr{font-size:18px;font-weight:700}.pr small{font-size:12px;font-weight:500}
+.pill{align-self:flex-start;padding:1px 9px;border-radius:10px;font-size:12px;background:var(--acc2);color:var(--acc)}
+.pill.w{background:#f3e3bf;color:#7a4d00}.pill.c{background:#0001;color:var(--mut)}
+.step{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.step button{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.cartbar{position:fixed;bottom:0;inset-inline:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:8}
+#modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;padding:16px 10px;overflow:auto;z-index:20}
+#modal.on{display:flex}#modal .box{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:640px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse}td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:middle}td.n{text-align:left;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-top:8px}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:10px;display:none;z-index:30}
+.empty{text-align:center;color:var(--mut);padding:30px;grid-column:1/-1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+</style>
+<header><h1 id="sn">كتالوج السلع</h1><div id="sd"></div></header>
+<main id="app"><div class="empty">جارٍ التحميل…</div></main>
+<div id="modal"></div><div id="toast"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,' ');
+const money=n=>fmt(n)+' د.ج';
+const num=v=>{v=parseFloat(String(v??'').replace(',','.'));return isFinite(v)?v:0};
+let D={shop:{},items:[],updated:''},cart={},f={name:'',phone:'',address:'',note:''},q='',cat='';
+const K='wh_cust_cart';
+try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j){cart=j.cart||{};f={...f,...(j.f||{})}}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({cart,f}))}catch{}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2500)};
+const byId=id=>D.items.find(x=>x.id===id);
+const lines=()=>Object.entries(cart).map(([id,n])=>({p:byId(id),n})).filter(x=>x.p&&x.p.status!=='out'&&x.n>0);
+const total=()=>lines().reduce((s,x)=>s+x.n*x.p.price,0);
+function phoneIntl(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='213'+d.slice(1);else if(d.length===9)d='213'+d;return d}
+function text(){let t=`طلبية جديدة من الكتالوج${D.shop.name?' — '+D.shop.name:''}\nالاسم: ${f.name}\nالهاتف: ${f.phone}\n`;
+  if(f.address)t+=`العنوان: ${f.address}\n`;if(f.note)t+=`ملاحظة: ${f.note}\n`;t+='\n';
+  lines().forEach((x,i)=>t+=`${i+1}) ${x.p.label} — ${fmt(x.n)} ${x.p.unit} × ${fmt(x.p.price)} = ${fmt(x.n*x.p.price)}\n`);
+  return t+`\nالمجموع التقريبي: ${money(total())}\n(السعر النهائي والتوفر يؤكدهما المورّد)\n\nرمز الطلبية: wh1:${lines().map(x=>x.p.id+'*'+x.n).join(',')}`}
+const check=()=>!lines().length?'السلة فارغة':!f.name.trim()?'اكتب اسمك أو اسم محلك':phoneDigits().length<8?'اكتب رقم هاتفك':'';
+const phoneDigits=()=>f.phone.replace(/\D/g,'');
+const link=()=>{const n=phoneIntl(D.shop.wa||D.shop.phone);return n?`https://wa.me/${n}?text=${encodeURIComponent(text())}`:'#'};
+function render(){const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart;
+  $('#sn').textContent=D.shop.name||'كتالوج السلع';$('#sd').textContent=[D.shop.address,D.shop.phone&&('هاتف: '+D.shop.phone),D.updated&&('آخر تحديث للأسعار: '+D.updated)].filter(Boolean).join(' — ');
+  const cats=[...new Set(D.items.map(x=>x.cat).filter(Boolean))],s=q.trim().toLowerCase();
+  const list=D.items.filter(x=>(!cat||x.cat===cat)&&(!s||(x.label+' '+(x.cat||'')).toLowerCase().includes(s))).sort((a,b)=>(a.status==='out')-(b.status==='out')||a.label.localeCompare(b.label,'ar'));
+  const n=lines().length;
+  $('#app').innerHTML=(!D.items.length?'<div class="card empty">الكتالوج قيد التحضير، عُد قريبًا.</div>':`
+  <div class="card note">اختر الكميات المطلوبة ثم أرسل الطلبية إلى المورّد عبر واتساب. الأسعار بالدينار الجزائري وقد تتغيّر، والسعر النهائي يؤكده المورّد.<br>💡 لتثبيته كتطبيق على هاتفك: <button class="btn sm pri" id="inst" style="display:none">تثبيت التطبيق</button> أو من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».</div>
+  <label>ابحث عن سلعة<input id="qs" value="${esc(q)}" placeholder="زيت، سكر، قهوة…" data-q></label>
+  ${cats.length?`<div class="chips"><button class="${cat?'':'on'}" data-c="">الكل</button>${cats.map(c=>`<button class="${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+  <div class="grid" style="margin-top:8px">${list.map(x=>{const k=cart[x.id]||0,out=x.status==='out';
+    return `<div class="pc ${out?'out':''}"><div class="ph">${x.photo?`<img src="${esc(x.photo)}" alt="" loading="lazy">`:esc((x.name||'?').slice(0,1))}</div><div class="bd"><b>${esc(x.label)}</b>
+    <div class="note">تُباع بالـ${esc(x.unit)}${x.perPack?` (${fmt(x.perPack)} قطعة)`:''}</div><div class="pr">${fmt(x.price)} <small>د.ج</small></div>
+    <span class="pill ${out?'c':x.status==='low'?'w':''}">${out?'غير متوفر':x.status==='low'?'كمية محدودة':'متوفر'}</span>
+    ${out?'':k?`<div class="step"><button data-add="${esc(x.id)}">+</button><b>${fmt(k)}</b><button data-sub="${esc(x.id)}">−</button></div>`:`<button class="btn pri" data-add="${esc(x.id)}" style="margin-top:auto">أضف للسلة</button>`}</div></div>`}).join('')||'<div class="empty">لا توجد سلع مطابقة</div>'}</div>`)+
+  (n?`<div class="cartbar"><span><b>${n}</b> صنف — ${money(total())}</span><button class="btn pri" data-cart>عرض السلة وإرسال الطلبية</button></div>`:'');
+  if(id){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch{}}}}
+function cartModal(){const L=lines();if(!L.length){$('#modal').classList.remove('on');return}
+  $('#modal').innerHTML=`<div class="box"><h3 style="margin-top:0">سلتك</h3><table>${L.map(x=>`<tr><td>${esc(x.p.label)}<div class="note">${fmt(x.p.price)} د.ج / ${esc(x.p.unit)}</div></td>
+  <td><input type="number" min="0" step="any" inputmode="decimal" data-n="${esc(x.p.id)}" value="${x.n}" style="width:76px;margin:0"></td><td class="n">${fmt(x.n*x.p.price)}</td><td class="n"><button class="btn sm dng" data-del="${esc(x.p.id)}">حذف</button></td></tr>`).join('')}</table>
+  <div class="tot"><span>المجموع التقريبي</span><span>${money(total())}</span></div>
+  <div class="g2"><label>الاسم / اسم المحل *<input data-f="name" value="${esc(f.name)}"></label><label>الهاتف *<input data-f="phone" type="tel" value="${esc(f.phone)}"></label><label>العنوان<input data-f="address" value="${esc(f.address)}"></label><label>ملاحظة (وقت التسليم…)<input data-f="note" value="${esc(f.note)}"></label></div>
+  <div class="actions"><a id="wa" class="btn pri" href="${esc(link())}" target="_blank" rel="noopener" data-wa>إرسال الطلبية عبر واتساب</a><button class="btn" data-copy>نسخ نص الطلبية</button><button class="btn" data-close>متابعة التسوق</button></div>
+  <div class="note" style="margin-top:8px">بعد الإرسال يؤكد لك المورّد الطلبية والسعر النهائي.${(D.shop.wa||D.shop.phone)?'':' (لا يوجد رقم واتساب للمورّد — انسخ النص وأرسله له.)'}</div></div>`;$('#modal').classList.add('on')}
+document.addEventListener('click',async e=>{const t=e.target,g=a=>t.closest('['+a+']');let b;
+  if(t.id==='modal'){$('#modal').classList.remove('on');return}
+  if(b=g('data-add')){const id=b.dataset.add;cart[id]=(cart[id]||0)+1;save();render()}
+  else if(b=g('data-sub')){const id=b.dataset.sub,k=(cart[id]||0)-1;k>0?cart[id]=k:delete cart[id];save();render()}
+  else if(b=g('data-c')){cat=b.dataset.c;render()}
+  else if(g('data-cart'))cartModal();
+  else if(b=g('data-del')){delete cart[b.dataset.del];save();render();cartModal()}
+  else if(g('data-close'))$('#modal').classList.remove('on');
+  else if(g('data-wa')){const r=check();if(r){e.preventDefault();toast(r)}else if(link()==='#'){e.preventDefault();toast('استعمل «نسخ نص الطلبية»')}}
+  else if(g('data-copy')){const r=check();if(r)return toast(r);try{await navigator.clipboard.writeText(text());toast('تم النسخ — الصقه في رسالة للمورّد')}catch{toast('تعذّر النسخ',1)}}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.q!==undefined){q=t.value;render()}else if(t.dataset.f){f[t.dataset.f]=t.value;save();const a=$('#wa');if(a)a.href=link()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.n){const k=num(t.value);k>0?cart[t.dataset.n]=k:delete cart[t.dataset.n];save();render();cartModal()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
+let loaded=false;
+function load(){fetch('catalog.json?v='+Math.floor(Date.now()/30000)).then(r=>r.json()).then(d=>{D={shop:d.shop||{},items:d.items||[],updated:d.updated||''};loaded=true;Object.keys(cart).forEach(k=>{if(!byId(k)||byId(k).status==='out')delete cart[k]});if(!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()}).catch(()=>{if(!loaded)$('#app').innerHTML='<div class="empty">تعذّر تحميل الكتالوج، أعد المحاولة لاحقًا.</div>'})}
+load();setInterval(load,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+let ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;const b=$('#inst');if(b)b.style.display='inline-block'});
+document.addEventListener('click',async e=>{if(e.target.id==='inst'&&ip){ip.prompt();try{await ip.userChoice}catch{}ip=null;e.target.style.display='none'}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
