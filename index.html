@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1p
 const CFG={apiKey:"AIzaSyAbvhCiy2udjQPA4b_T2cuIB8HRh_5_6dY",authDomain:"zamoura-catalog.firebaseapp.com",projectId:"zamoura-catalog",storageBucket:"zamoura-catalog.firebasestorage.app",messagingSenderId:"555574555555",appId:"1:555574555555:web:1de9b8144524542be66016"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,' ');
+const fmt=n=>'\u2066'+(Math.round((+n||0)*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}).replace(/,/g,' ')+'\u2069';
 const num=v=>{v=parseFloat(String(v??'').replace(',','.'));return isFinite(v)?v:0};
 const label=p=>[p.name,p.brand,p.size].filter(Boolean).join(' ');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800)};
