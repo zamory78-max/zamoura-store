@@ -17,6 +17,11 @@ button{cursor:pointer}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.dng{color:var(--bad)}.btn.sm{padding:4px 9px;font-size:13px}
 header{background:var(--acc);color:#fff;padding:12px 14px}header h1{margin:0;font-size:19px}header div{font-size:13px;opacity:.9}
 main{max-width:980px;margin:0 auto;padding:12px 12px 90px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.cc{border:0;border-radius:14px;overflow:hidden;color:#fff;text-align:right;padding:0;position:relative;min-height:128px;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;background:var(--acc)}
+.cc .cv{position:absolute;inset:0;opacity:.35;background-size:cover;background-position:center}.cc .cv img{width:100%;height:100%;object-fit:cover}
+.cc .ct{position:relative;padding:10px 12px;background:linear-gradient(transparent,#0007)}.cc b{font-size:17px;display:block}.cc span{font-size:12.5px;opacity:.9}
+.back{margin:6px 0;border:0;background:none;color:var(--acc);font-weight:700;padding:6px 0}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
 .chips button{flex:none;border:1px solid var(--line);background:#fff;padding:5px 13px;border-radius:16px}
 .chips button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -68,7 +73,7 @@ sid=sid.replace(/[^a-z0-9]/gi,'').slice(0,20);
 const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('zcb',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   return{async get(k){try{const d=await open();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch{return undefined}},
   async set(k,v){try{const d=await open();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch{}}}})();
-let fs,shop=null,items=[],cart={},f={name:'',phone:'',address:'',note:''},q='',cat='',last=null;
+let fs,shop=null,items=[],catOrder=[],cart={},f={name:'',phone:'',address:'',note:''},q='',cat='',last=null;
 const KC='zc_cart_'+sid;
 try{const j=JSON.parse(localStorage.getItem(KC)||'null');if(j){cart=j.cart||{};f={...f,...(j.f||{})}}}catch{}
 const save=()=>{try{localStorage.setItem(KC,JSON.stringify({cart,f}))}catch{}};
@@ -88,17 +93,22 @@ function render(){
   const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart;
   $('#sn').textContent=shop?.name||'كتالوج السلع';
   $('#sd').textContent=shop?[shop.address,shop.phone&&('هاتف: '+shop.phone),last&&('آخر تحديث: '+last)].filter(Boolean).join(' — '):'';
-  const cats=[...new Set(items.map(x=>x.cat).filter(Boolean))],s=q.trim().toLowerCase();
-  const list=items.filter(x=>(!cat||x.cat===cat)&&(!s||label(x).toLowerCase().includes(s))).sort((a,b)=>((a.st==='out')-(b.st==='out'))||label(a).localeCompare(label(b),'ar'));
+  const s=q.trim().toLowerCase(),has=[...new Set(items.map(x=>x.cat).filter(Boolean))],cats=[...catOrder.filter(c=>has.includes(c)),...has.filter(c=>!catOrder.includes(c))],unc=items.some(x=>!x.cat);
+  const home=!s&&!cat&&cats.length>0;
+  const inCat=x=>cat==='__none'?!x.cat:x.cat===cat;
+  const list=home?[]:items.filter(x=>(s||!cat||inCat(x))&&(!s||label(x).toLowerCase().includes(s))).sort((a,b)=>((a.st==='out')-(b.st==='out'))||label(a).localeCompare(label(b),'ar'));
   const n=lines().length;
+  const tile=(key,name,arr,i)=>{const cv=arr.find(x=>x.pv);return `<button class="cc" data-c="${esc(key)}" style="background:hsl(${(i*47+165)%360} 45% 32%)"><div class="cv" ${cv?`data-pid="${esc(cv.id)}"`:''}></div><div class="ct"><b>${esc(name)}</b><span>${arr.filter(x=>x.st!=='out').length} متوفر من ${arr.length}</span></div></button>`};
+  const head=home?`<div class="cats">${cats.map((c,i)=>tile(c,c,items.filter(x=>x.cat===c),i)).join('')}${unc?tile('__none','سلع أخرى',items.filter(x=>!x.cat),cats.length):''}</div>`
+    :(cat&&!s)?`<button class="back" data-c="">→ كل البطاقات</button><h3 style="margin:2px 0 8px">${cat==='__none'?'سلع أخرى':esc(cat)}</h3>`:'';
   $('#app').innerHTML=`<div class="note-card note">اختر الكميات ثم اضغط «عرض السلة» لإرسال طلبيتك إلى المورّد والحصول على نسخة PDF للطباعة. الأسعار بالدينار الجزائري.</div>
   <label>ابحث عن سلعة<input id="qs" data-q value="${esc(q)}" placeholder="زيت، سكر، قهوة…"></label>
-  ${cats.length?`<div class="chips"><button class="${cat?'':'on'}" data-c="">الكل</button>${cats.map(c=>`<button class="${cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
-  <div class="grid">${list.map(x=>{const k=cart[x.id]||0,out=x.st==='out';
+  ${head}
+  ${home?'':`<div class="grid">${list.map(x=>{const k=cart[x.id]||0,out=x.st==='out';
     return `<div class="pc ${out?'out':''}"><div class="ph" data-pid="${esc(x.id)}">${esc((x.name||'?').slice(0,1))}</div><div class="bd"><b>${esc(label(x))}</b>
     <div class="note">تُباع بالـ${esc(x.unit)}${x.perPack?` (${fmt(x.perPack)} قطعة)`:''}</div><div class="pr">${fmt(x.price)} <small>د.ج</small></div>
     <span class="pill ${out?'c':x.st==='low'?'w':''}">${out?'غير متوفر':x.st==='low'?'كمية محدودة':'متوفر'}</span>
-    ${out?'':k?`<div class="step"><button data-add="${esc(x.id)}">+</button><b>${fmt(k)}</b><button data-sub="${esc(x.id)}">−</button></div>`:`<button class="btn pri" data-add="${esc(x.id)}" style="margin-top:auto">أضف للسلة</button>`}</div></div>`}).join('')||`<div class="empty">${items.length?'لا توجد سلع مطابقة':'لا توجد سلع بعد.'}</div>`}</div>`
+    ${out?'':k?`<div class="step"><button data-add="${esc(x.id)}">+</button><b>${fmt(k)}</b><button data-sub="${esc(x.id)}">−</button></div>`:`<button class="btn pri" data-add="${esc(x.id)}" style="margin-top:auto">أضف للسلة</button>`}</div></div>`}).join('')||`<div class="empty">${items.length?'لا توجد سلع مطابقة':'لا توجد سلع بعد.'}</div>`}</div>`}`
   +(n?`<div class="cartbar"><span><b>${n}</b> صنف — ${fmt(total())} د.ج</span><button class="btn pri" data-cart>عرض السلة</button></div>`:'');
   if(id){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch{}}}
   hydrate()}
@@ -140,7 +150,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.q!==undefine
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.n){const k=num(t.value);k>0?cart[t.dataset.n]=k:delete cart[t.dataset.n];save();render();cartModal()}});
 document.addEventListener('submit',e=>{e.preventDefault();send()});
 async function loadCat(first){
-  try{const c=await fs.doc(`shops/${sid}/pub/catalog`).get();items=c.exists?(c.data().items||[]):[];const u=c.exists&&c.data().updated;
+  try{const c=await fs.doc(`shops/${sid}/pub/catalog`).get();items=c.exists?(c.data().items||[]):[];catOrder=c.exists?(c.data().cats||[]):[];const u=c.exists&&c.data().updated;
     if(u&&u.toDate){const d=u.toDate();last=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
     Object.keys(cart).forEach(k=>{if(!byId(k)||byId(k).st==='out')delete cart[k]});
     if(!$('#modal').classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='qs'&&!first))render()}
