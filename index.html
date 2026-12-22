@@ -159,7 +159,7 @@ function render(){
     <div class="un">تُباع بالـ${esc(x.unit)}${x.perPack?` · ${fmt(x.perPack)} قطعة`:''}</div><div class="pr"><b>${fmt(x.price)}</b><small>د.ج</small></div>
     ${out?`<button class="add" disabled>غير متوفر</button>`:k?`<div class="step"><button data-add="${esc(x.id)}">+</button><b>${fmt(k)}</b><button class="m" data-sub="${esc(x.id)}">−</button></div>`:`<button class="add" data-add="${esc(x.id)}">${I.plus} أضف للسلة</button>`}</div></article>`}).join('')||`<div class="empty">${items.length?'لا توجد سلع مطابقة لبحثك':'لا توجد سلع بعد.'}</div>`}</div>`;
   $('#app').innerHTML=`<div class="bar"><div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qs" data-q value="${esc(q)}" placeholder="ابحث عن سلعة… زيت، سكر، قهوة" autocomplete="off"></div>${pills}</div>
-  ${!n&&!q&&!cat?`<div class="hint">اضغط «أضف للسلة» على ما تريد، ثم أرسل طلبيتك للمورّد وستحصل على نسخة PDF للطباعة.</div>`:''}${body}`
+  ${body}`
   +(n?`<button class="cartbar" data-cart><span class="l"><span class="cb">${n}</span><span>عرض السلة</span></span><span class="t">${fmt(total())} د.ج</span></button>`:'');
   if(id){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch{}}}
   hydrate()}
