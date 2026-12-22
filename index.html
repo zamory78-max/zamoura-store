@@ -123,7 +123,7 @@ sid=sid.replace(/[^a-z0-9]/gi,'').slice(0,20);
 const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('zcb',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   return{async get(k){try{const d=await open();return await new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(undefined)})}catch{return undefined}},
   async set(k,v){try{const d=await open();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=res})}catch{}}}})();
-let fs,shop=null,items=[],catOrder=[],cart={},f={name:'',phone:'',address:'',note:''},q='',cat='',last=null;
+let fs,shop=null,logo='',items=[],catOrder=[],cart={},f={name:'',phone:'',address:'',note:''},q='',cat='',last=null;
 const KC='zc_cart_'+sid;
 try{const j=JSON.parse(localStorage.getItem(KC)||'null');if(j){cart=j.cart||{};f={...f,...(j.f||{})}}}catch{}
 const save=()=>{try{localStorage.setItem(KC,JSON.stringify({cart,f}))}catch{}};
@@ -142,7 +142,7 @@ async function load(el){const it=byId(el.dataset.pid);if(!it)return;const d=awai
 const I={ph:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>',wa:'<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12Z"/></svg>',cart:'<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',ck:'<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>'};
 function render(){
   const a=document.activeElement,id=a&&a.id,ss=a&&a.selectionStart;
-  const nm=shop?.name||'كتالوج السلع';$('#sn').textContent=nm;$('#sav').textContent=nm.trim().slice(0,1)||'؟';document.title=nm;
+  const nm=shop?.name||'كتالوج السلع';$('#sn').textContent=nm;{const v=$('#sav');if(logo){if(v.dataset.l!==logo){v.dataset.l=logo;v.innerHTML=`<img alt="" src="${esc(logo)}" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`;v.style.background='#fff'}}else{v.textContent=nm.trim().slice(0,1)||'؟';v.style.background=''}}document.title=nm;
   $('#sd').textContent=shop?[shop.address,last&&('آخر تحديث: '+last)].filter(Boolean).join(' · '):'';
   $('#sa').innerHTML=shop?((shop.phone?`<a class="ab" href="tel:${esc(shop.phone)}">${I.ph} اتصال</a>`:'')+((shop.wa||shop.phone)?`<a class="ab w" target="_blank" rel="noopener" href="https://wa.me/${phoneIntl(shop.wa||shop.phone)}">${I.wa} واتساب</a>`:'')):'';
   const s=q.trim().toLowerCase(),has=[...new Set(items.map(x=>x.cat).filter(Boolean))],cats=[...catOrder.filter(c=>has.includes(c)),...has.filter(c=>!catOrder.includes(c))],unc=items.some(x=>!x.cat);
@@ -201,7 +201,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.q!==undefine
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.n){const k=num(t.value);k>0?cart[t.dataset.n]=k:delete cart[t.dataset.n];save();render();cartModal()}});
 document.addEventListener('submit',e=>{e.preventDefault();send()});
 async function loadCat(first){
-  try{const c=await fs.doc(`shops/${sid}/pub/catalog`).get();items=c.exists?(c.data().items||[]):[];catOrder=c.exists?(c.data().cats||[]):[];const u=c.exists&&c.data().updated;
+  try{const c=await fs.doc(`shops/${sid}/pub/catalog`).get();items=c.exists?(c.data().items||[]):[];catOrder=c.exists?(c.data().cats||[]):[];logo=c.exists?(c.data().logo||''):'';const u=c.exists&&c.data().updated;
     if(u&&u.toDate){const d=u.toDate();last=d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}
     Object.keys(cart).forEach(k=>{if(!byId(k)||byId(k).st==='out')delete cart[k]});
     if(!$('#modal').classList.contains('on')&&!(document.activeElement&&document.activeElement.id==='qs'&&!first))render()}
