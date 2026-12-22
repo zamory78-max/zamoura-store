@@ -134,7 +134,8 @@ const IDB=(()=>{let p;const open=()=>p||(p=new Promise((res,rej)=>{const r=index
 let fs,shop=null,logo='',items=[],catOrder=[],cart={},f={name:'',phone:'',address:'',note:''},q='',cat='',last=null;
 const KC='zc_cart_'+sid;
 try{const j=JSON.parse(localStorage.getItem(KC)||'null');if(j){cart=j.cart||{};f={...f,...(j.f||{})}}}catch{}
-const save=()=>{try{localStorage.setItem(KC,JSON.stringify({cart,f}))}catch{}};
+try{const c=JSON.parse(localStorage.getItem('zc_cust')||'null');if(c)f={...f,name:f.name||c.name||'',phone:f.phone||c.phone||'',address:f.address||c.address||''}}catch{}
+const save=()=>{try{localStorage.setItem(KC,JSON.stringify({cart,f}));if(f.name||f.phone||f.address)localStorage.setItem('zc_cust',JSON.stringify({name:f.name,phone:f.phone,address:f.address}))}catch{}};
 const byId=id=>items.find(x=>x.id===id);
 const lines=()=>Object.entries(cart).map(([id,n])=>({p:byId(id),n})).filter(x=>x.p&&x.p.st!=='out'&&x.n>0);
 const total=()=>lines().reduce((s,x)=>s+x.n*x.p.price,0);
@@ -175,8 +176,8 @@ function cartModal(){const L=lines();if(!L.length){$('#modal').classList.remove(
   $('#modal').innerHTML=`<div class="box"><h3 style="margin:0 0 4px;font-size:20px">${t('cart')}</h3>${L.map(x=>`<div class="ci"><div><div class="nm">${esc(label(x.p))}</div><div class="sm2">${fmt(x.p.price)} ${t('cur')} / ${esc(x.p.unit)}</div></div><div class="lt">${fmt(x.n*x.p.price)} ${t('cur')}</div>
   <div class="q"><input type="text" inputmode="decimal" data-n="${esc(x.p.id)}" value="${x.n}"><span class="note">${esc(x.p.unit)}</span></div><div class="q"><button class="x" data-del="${esc(x.p.id)}" aria-label="${t('del')}">✕</button></div></div>`).join('')}
   <div class="tot"><span>${t('tot')}</span><span style="color:var(--acc-d)">${fmt(total())} ${t('cur')}</span></div>
-  <form id="of"><div class="g2" style="margin-top:10px"><label>${t('nm')}<input data-f="name" value="${esc(f.name)}" required></label><label>${t('ph')}<input data-f="phone" type="tel" inputmode="tel" value="${esc(f.phone)}" required></label></div>
-  <label>${t('addr')}<input data-f="address" value="${esc(f.address)}"></label><label>${t('note')}<input data-f="note" value="${esc(f.note)}"></label>
+  <form id="of"><div class="g2" style="margin-top:10px"><label>${t('nm')}<input data-f="name" name="name" autocomplete="name" value="${esc(f.name)}" required></label><label>${t('ph')}<input data-f="phone" name="tel" autocomplete="tel" type="tel" inputmode="tel" value="${esc(f.phone)}" required></label></div>
+  <label>${t('addr')}<input data-f="address" name="address" autocomplete="street-address" value="${esc(f.address)}"></label><label>${t('note')}<input data-f="note" value="${esc(f.note)}"></label>
   <div class="row"><button class="btn pri" id="osend">${t('send')}</button><button type="button" class="btn" data-close>${t('cont')}</button></div></form></div>`;
   $('#modal').classList.add('on')}
 function sheetHtml(o){return `<h2 style="margin:0">${esc(shop.name)}</h2><div>${esc(shop.phone||'')}</div><hr><h3>${t('ordn')} ${esc(o.ref)}</h3><div>${esc(o.date)}</div>
