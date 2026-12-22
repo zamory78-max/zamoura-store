@@ -103,7 +103,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1p
 </head>
 <body>
 <header class="hero"><div class="in"><div class="av" id="sav">؟</div><div><h1 id="sn">كتالوج السلع</h1><div class="sd" id="sd"></div><div class="acts" id="sa"></div></div></div></header>
-<main id="app"><div class="bar"><div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input disabled placeholder="ابحث عن سلعة…"></div></div><div class="grid" style="margin-top:14px"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
+<main id="app"><div class="bar"><div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input disabled placeholder="البحث"></div></div><div class="grid" style="margin-top:14px"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
 <div id="modal"></div><div id="sheet"></div><div id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -158,7 +158,7 @@ function render(){
     return `<article class="pc ${out?'out':''}"><div class="ph" data-pid="${esc(x.id)}">${esc((x.name||'?').trim().slice(0,1))}</div>${out?'<span class="bdg c">نفد</span>':low?'<span class="bdg">كمية محدودة</span>':''}<div class="bd"><h4>${esc(label(x))}</h4>
     <div class="un">تُباع بالـ${esc(x.unit)}${x.perPack?` · ${fmt(x.perPack)} قطعة`:''}</div><div class="pr"><b>${fmt(x.price)}</b><small>د.ج</small></div>
     ${out?`<button class="add" disabled>غير متوفر</button>`:k?`<div class="step"><button data-add="${esc(x.id)}">+</button><b>${fmt(k)}</b><button class="m" data-sub="${esc(x.id)}">−</button></div>`:`<button class="add" data-add="${esc(x.id)}">${I.plus} أضف للسلة</button>`}</div></article>`}).join('')||`<div class="empty">${items.length?'لا توجد سلع مطابقة لبحثك':'لا توجد سلع بعد.'}</div>`}</div>`;
-  $('#app').innerHTML=`<div class="bar"><div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qs" data-q value="${esc(q)}" placeholder="ابحث عن سلعة… زيت، سكر، قهوة" autocomplete="off"></div>${pills}</div>
+  $('#app').innerHTML=`<div class="bar"><div class="sb"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="qs" data-q value="${esc(q)}" placeholder="البحث" autocomplete="off"></div>${pills}</div>
   ${body}`
   +(n?`<button class="cartbar" data-cart><span class="l"><span class="cb">${n}</span><span>عرض السلة</span></span><span class="t">${fmt(total())} د.ج</span></button>`:'');
   if(id){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch{}}}
